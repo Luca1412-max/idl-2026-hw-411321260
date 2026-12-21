@@ -106,7 +106,32 @@ CNN 透過**稀疏連接（sparse connectivity）**讓每個輸出神經元只�
 
 ### 3.2 訓練設定與結果
 
-（待第 3 題完成後補充）
+- **運算硬體**：CPU（本機筆電）
+- **共同訓練設定**：最佳化器 `Adam`（`lr=1e-3`）、`batch_size=64`、`max_epochs=20`、Early Stopping `patience=5`（依驗證集 `val_loss` 挑選最佳 epoch 權重，自留測試集僅在最後評估一次）。
+- **隨機種子**：資料分割固定 `seed=42`；模型初始化與 mini-batch 打亂分別使用 `seed = 0, 1, 2` 共 3 次重複實驗。
+
+#### MLP vs. CNN 測試集表現彙整（3 個種子平均 ± 標準差）
+
+| 模型 | 參數量 | 訓練時間 (s) | Test Accuracy | Test Macro-F1 | Device |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| MLP | 470,680 | 51.83 ± 0.75 | 0.9968 ± 0.0024 | 0.9967 ± 0.0024 | cpu |
+| CNN | 423,448 | 151.87 ± 27.20 | 1.0000 ± 0.0000 | 1.0000 ± 0.0000 | cpu |
+
+各 seed 明細：
+- **MLP** `seed=0`: `best_epoch=20`, `val_loss=0.0340`, `test_acc=0.9971`, `macro_f1=0.9972`, `time=51.60s`
+- **MLP** `seed=1`: `best_epoch=18`, `val_loss=0.0443`, `test_acc=0.9937`, `macro_f1=0.9936`, `time=51.04s`
+- **MLP** `seed=2`: `best_epoch=20`, `val_loss=0.0175`, `test_acc=0.9995`, `macro_f1=0.9995`, `time=52.84s`
+- **CNN** `seed=0`: `best_epoch=19`, `val_loss=0.0001`, `test_acc=1.0000`, `macro_f1=1.0000`, `time=190.34s`
+- **CNN** `seed=1`: `best_epoch=20`, `val_loss=0.0002`, `test_acc=1.0000`, `macro_f1=1.0000`, `time=132.29s`
+- **CNN** `seed=2`: `best_epoch=20`, `val_loss=0.0001`, `test_acc=1.0000`, `macro_f1=1.0000`, `time=132.99s`
+
+#### 訓練曲線與混淆矩陣
+
+![Loss and Accuracy Curves](figures/loss_curves.png)
+
+![Confusion Matrices](figures/confusion_matrices.png)
+
+> 兩張混淆矩陣使用相同色階（`vmin=0`, 共享 colorbar）以便並排比較；CNN 在自留測試集上 3 個種子皆無誤分類樣本，而 MLP（`seed=0`）於少數類別存在極少量混淆。
 
 ## §4 公平比較、平移測試、Kaggle 結果與錯誤分析
 
@@ -116,5 +141,5 @@ CNN 透過**稀疏連接（sparse connectivity）**讓每個輸出神經元只�
 
 （暫定草稿，完成全部作業後再確認更新）
 - 使用工具：Gemini
-- 使用目的：協助規劃 HW02 MLP/CNN 模型架構、撰寫 `code/models.py` 與 `code/data.py` 骨架、核對逐層輸出形狀及參數計算式，並整理 `report.md` §2 與 §3.1 表格。
-- 驗證方式：於本機獨立 venv 執行 `python code/models.py` 與 `python code/data.py`，人工核對模型總參數數（MLP 470,680 / CNN 423,448）、各類別分層抽樣筆數總和（27,455 筆）與 `figures/samples.png` 影像顯示皆正確無誤。
+- 使用目的：協助規劃 HW02 MLP/CNN 模型架構、撰寫 `code/models.py`、`code/data.py` 與 `code/train.py` 骨架、核對逐層輸出形狀及參數計算式，並整理 `report.md` §2 與 §3 表格。
+- 驗證方式：於本機獨立 venv 執行 `python code/models.py`、`python code/data.py` 與 `python code/train.py`（3 個種子），人工核對模型總參數數（MLP 470,680 / CNN 423,448）、各類別分層抽樣筆數總和（27,455 筆）、測試集 mean ± std 數據與三張輸出圖表（`samples.png`、`loss_curves.png`、`confusion_matrices.png`）皆正確無誤。
